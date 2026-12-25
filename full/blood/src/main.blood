@@ -1,0 +1,140 @@
+namespace jadis;
+
+extern service Host {
+    fn get(env: u64, obj: u64, key: i32, index: i32) -> i32 = "jadis_get";
+    fn emit(env: u64, obj: u64, kind: i32, arg: i32, action: i32, style: i32, text: [u8]) = "jadis_emit";
+}
+
+pub fn get(e: u64, o: u64, key: i32, i: i32) -> i32 needs { Host } {
+    Host.get(e, o, key, i)
+}
+
+pub fn emit(e: u64, o: u64, kind: i32, arg: i32, action: i32, style: i32, label: str) needs { Host } {
+    Host.emit(e, o, kind, arg, action, style, std.bytes.of_str(label).view_of())
+}
+
+fn button(e: u64, o: u64, action: i32, active: bool, label: str) needs { Host } {
+    emit(e, o, 2, 0, action, if active { 1 } else { 0 }, label)
+}
+
+fn page(story: i32, change: i32) -> i32 {
+    let next = story % 20 + change
+    if next < 0 || next >= 20 { story } else { story + change }
+}
+
+priv fn reading(e: u64, o: u64, story: i32, expanded: bool, archive: bool) needs { Host } {
+    emit(e, o, 31, story, 0, 0, "")
+    emit(e, o, 4, story, if archive { 3 } else { 0 }, 0, "Histoires du jour")
+    let saved = get(e, o, 34, story) == 1
+    emit(e, o, 5, story, 9, if saved { 1 } else { 0 }, if saved { "Retirer des favoris" } else { "Ajouter aux favoris" })
+    emit(e, o, 3, story, 0, 1, "")
+    if get(e, o, 37, story) == 1 {
+        emit(e, o, 3, story, 0, 3, "")
+    }
+    if get(e, o, 37, story) != 0 {
+        button(e, o, 8, true, if expanded { "Réduire" } else { "Plus d’informations" })
+        if expanded { emit(e, o, 3, story, 0, 2, "") }
+    }
+    emit(e, o, 6, story % 20, 0, 0, "sur 20")
+}
+
+fn calendar(e: u64, o: u64, offset: i32) needs { Host } {
+    emit(e, o, 7, offset, 0, 0, "")
+    button(e, o, 5, true, "Quiz de la semaine")
+    emit(e, o, 1, 0, 0, 3, "Rappel du matin")
+    emit(e, o, 8, 0, 0, 0, "")
+    let hour = get(e, o, 39, 0)
+    button(e, o, 40, hour == -1, "Off")
+    button(e, o, 41, hour == 7, "7 h")
+    button(e, o, 42, hour == 8, "8 h")
+    button(e, o, 43, hour == 9, "9 h")
+    button(e, o, 44, hour == 12, "12 h")
+    emit(e, o, 9, 0, 0, 0, "")
+    button(e, o, 12, false, "Vérifier les mises à jour")
+    let n = get(e, o, 32, offset)
+    let i: i32 = 1
+    while i <= n {
+        emit(e, o, 10, i, 100 + i, offset, "20 histoires")
+        i += 1
+    }
+}
+
+fn favorites(e: u64, o: u64, selected: i32) needs { Host } {
+    emit(e, o, 1, 0, 0, 1, "Favoris")
+    let count = get(e, o, 35, 0)
+    if count == 0 { emit(e, o, 1, 0, 0, 4, "Aucun favori pour l’instant") }
+    let i: i32 = 0
+    while i < count {
+        let id = get(e, o, 36, i)
+        emit(e, o, 11, id, 1000 + id, 0, "")
+        if id == selected {
+            emit(e, o, 3, id, 0, 2, "")
+            button(e, o, 20000 + id, true, "Ouvrir cette histoire")
+            button(e, o, 30000 + id, false, "Retirer des favoris")
+        }
+        i += 1
+    }
+}
+
+@export("Java_io_github_hidefix24_full_MainActivity_draw")
+fn draw(e: u64, o: u64, action: i32) -> i32 needs { Host } {
+    let screen = get(e, o, 30, 0)
+    let story = get(e, o, 30, 1)
+    let offset = get(e, o, 30, 2)
+    let expanded = get(e, o, 30, 3)
+    let selected = get(e, o, 30, 4)
+    if action == -1 {
+        if screen == 4 || screen == 5 { screen = 3 }
+        else if screen != 1 { screen = 1; story = get(e, o, 31, 0) }
+        else { return 0 }
+    } else if action == 1 || screen == 0 {
+        screen = 1
+        story = get(e, o, 31, 0)
+        selected = -1
+    } else if action == 2 || action == 3 { screen = action }
+    else if action == 5 || (action >= 60 && action <= 79) {
+        screen = 5
+        quiz_action(e, o, action)
+    } else if action == 6 { story = page(story, -1) }
+    else if action == 7 { story = page(story, 1) }
+    else if action == 8 { expanded = 1 - expanded }
+    else if action == 9 { emit(e, o, 32, story, 0, 0, "") }
+    else if action == 10 { offset -= 1 }
+    else if action == 11 { offset += 1 }
+    else if action == 12 { emit(e, o, 33, 0, 0, 0, "") }
+    else if action >= 40 && action <= 44 {
+        let h = if action == 40 { -1 } else if action == 44 { 12 } else { action - 34 }
+        emit(e, o, 34, h, 0, 0, "")
+    } else if action >= 101 && action <= 131 {
+        screen = 4
+        story = get(e, o, 33, action - 100)
+    } else if action >= 1000 && action < 8320 {
+        selected = if selected == action - 1000 { -1 } else { action - 1000 }
+    } else if action >= 30000 && action < 37320 {
+        emit(e, o, 32, action - 30000, 0, 0, "")
+        selected = -1
+    }
+    if action >= 20000 && action < 27320 { screen = 4; story = action - 20000 }
+    if action != 0 && action != 8 && action != 9 { expanded = 0 }
+    emit(e, o, 30, screen, 0, 0, "")
+    emit(e, o, 30, story, 1, 0, "")
+    emit(e, o, 30, offset, 2, 0, "")
+    emit(e, o, 30, expanded, 3, 0, "")
+    emit(e, o, 30, selected, 4, 0, "")
+    if screen == 1 || screen == 4 { reading(e, o, story, expanded == 1, screen == 4) }
+    else if screen == 2 { favorites(e, o, selected) }
+    else if screen == 3 { calendar(e, o, offset) }
+    else { show_quiz(e, o) }
+    if screen <= 3 {
+        emit(e, o, 12, 0, 1, screen, "Aujourd’hui")
+        emit(e, o, 12, 0, 2, screen, "Favoris")
+        emit(e, o, 12, 0, 3, screen, "Calendrier")
+    }
+    1
+}
+
+test "swipes never leave the selected day" {
+    assert(page(19, 1) == 19)
+    assert(page(20, -1) == 20)
+    assert(page(7318, 1) == 7319)
+}

@@ -1,0 +1,9 @@
+Package {
+    name: "jadis"
+    src: "src"
+    entry: "jadis.draw"
+    ffi: Ffi {
+        symbols: ["Java_io_github_hidefix24_full_MainActivity_draw", "jadis_get", "jadis_emit"]
+        common: Link { c_sources: ["src/bridge.c"] }
+    }
+}

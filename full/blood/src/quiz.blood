@@ -1,0 +1,131 @@
+namespace jadis;
+
+// Mémoire du quiz : total, numéro, score, réponse, 5 histoires, 4 années et bonne case.
+fn quiz_read(env: u64, obj: u64, slot: i32) -> i32 needs { Host } {
+    get(env, obj, 23, slot)
+}
+
+fn quiz_write(env: u64, obj: u64, slot: i32, value: i32) needs { Host } {
+    emit(env, obj, 23, value, slot, 0, "")
+}
+
+fn quiz_prepare(env: u64, obj: u64, index: i32) needs { Host } {
+    quiz_write(env, obj, 1, index)
+    quiz_write(env, obj, 3, -1)
+    if index >= quiz_read(env, obj, 0) { return }
+    let year = get(env, obj, 21, quiz_read(env, obj, 4 + index))
+    let correct = get(env, obj, 22, 4)
+    quiz_write(env, obj, 13, correct)
+    let i: i32 = 0
+    while i < 4 {
+        let candidate = year
+        if i != correct {
+            let start = get(env, obj, 22, 7320)
+            let n: i32 = 0
+            while n < 7320 {
+                candidate = get(env, obj, 21, (start + n) % 7320)
+                let unique = candidate != year && candidate != 0
+                let j: i32 = 0
+                while unique && j < i {
+                    unique = candidate != quiz_read(env, obj, 9 + j)
+                    j += 1
+                }
+                if unique { break }
+                n += 1
+            }
+            if n == 7320 {
+                quiz_write(env, obj, 0, 0)
+                return
+            }
+        }
+        quiz_write(env, obj, 9 + i, candidate)
+        i += 1
+    }
+}
+
+pub fn quiz_action(env: u64, obj: u64, action: i32) needs { Host } {
+    if action == 5 {
+        let count: i32 = 0
+        let i: i32 = 0
+        while i < 5 {
+            let story = get(env, obj, 20, i)
+            if story >= 0 && get(env, obj, 21, story) != 0 {
+                quiz_write(env, obj, 4 + count, story)
+                count += 1
+            }
+            i += 1
+        }
+        quiz_write(env, obj, 0, count)
+        quiz_write(env, obj, 2, 0)
+        quiz_prepare(env, obj, 0)
+        return
+    }
+    let index = quiz_read(env, obj, 1)
+    if index >= quiz_read(env, obj, 0) { return }
+    let chosen = quiz_read(env, obj, 3)
+    if action == 64 && chosen >= 0 {
+        quiz_prepare(env, obj, index + 1)
+    } else if chosen < 0 && action >= 60 && action <= 63 {
+        quiz_write(env, obj, 3, action - 60)
+        if action - 60 == quiz_read(env, obj, 13) {
+            quiz_write(env, obj, 2, quiz_read(env, obj, 2) + 1)
+        }
+    }
+}
+
+fn quiz_stars(score: i32, count: i32) -> str {
+    let stars = ""
+    let i: i32 = 0
+    while i < count {
+        stars.push(if i < score { "★ " } else { "☆ " })
+        i += 1
+    }
+    stars
+}
+
+pub fn show_quiz(env: u64, obj: u64) needs { Host } {
+    emit(env, obj, 2, 0, 3, 0, "← Calendrier")
+    emit(env, obj, 1, 0, 0, 2, "Quiz de la semaine")
+    let count = quiz_read(env, obj, 0)
+    let index = quiz_read(env, obj, 1)
+    if count == 0 {
+        emit(env, obj, 1, 0, 0, 1, "Rien à réviser pour l’instant")
+        emit(env, obj, 1, 0, 0, 4, "Lis quelques histoires cette semaine et le quiz arrivera ici.")
+        return
+    }
+    if index >= count {
+        let score = quiz_read(env, obj, 2)
+        emit(env, obj, 1, 0, 0, 3, quiz_stars(score, count))
+        let label = if score > 1 { "bonnes réponses" } else { "bonne réponse" }
+        emit(env, obj, 1, 0, 0, 1, "$score $label sur $count")
+        emit(env, obj, 2, 0, 5, 1, "Rejouer")
+        return
+    }
+    let story = quiz_read(env, obj, 4 + index)
+    emit(env, obj, 1, 0, 0, 3, "Question ${index + 1} / $count")
+    emit(env, obj, 3, story, 0, 1, "")
+    emit(env, obj, 1, 0, 0, 4, "En quelle année ?")
+    let correct = quiz_read(env, obj, 13)
+    let chosen = quiz_read(env, obj, 3)
+    let i: i32 = 0
+    while i < 4 {
+        let year = quiz_read(env, obj, 9 + i)
+        let style = if chosen < 0 { 0 } else if i == correct { 5 } else if i == chosen { 6 } else { 0 }
+        let label = if style == 5 { "✓ $year" } else if style == 6 { "✗ $year" } else { "$year" }
+        emit(env, obj, 2, 0, if chosen < 0 { 60 + i } else { 0 }, style, label)
+        i += 1
+    }
+    if chosen >= 0 {
+        if chosen == correct {
+            emit(env, obj, 1, 0, 0, 5, "Bonne réponse !")
+        } else {
+            emit(env, obj, 1, 0, 0, 6, "C’était ${quiz_read(env, obj, 9 + correct)}.")
+        }
+        emit(env, obj, 3, story, 0, 2, "")
+        emit(env, obj, 2, 0, 64, 1, if index + 1 < count { "Question suivante" } else { "Voir mon score" })
+    }
+}
+
+test "quiz score includes missed questions" {
+    assert(quiz_stars(2, 3) == "★ ★ ☆ ")
+}
