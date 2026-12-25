@@ -22,8 +22,23 @@ import java.time.LocalDate
 
 private const val repo = "Hidefix24/JADIS"
 
-internal fun numeroApk(nom: String): Int? =
-    Regex("""Jadis-([1-9][0-9]*)\.apk""").matchEntire(nom)?.groupValues?.get(1)?.toIntOrNull()
+private object UpdateBlood {
+    external fun appendDigit(value: Int, digit: Int): Int
+    external fun shouldCheck(manual: Int, checkedToday: Int, busy: Int): Int
+    external fun isNewer(code: Int, installed: Int): Int
+}
+
+internal fun numeroApk(nom: String): Int? {
+    if (!nom.startsWith("Jadis-") || !nom.endsWith(".apk") || nom.length !in 11..20) return null
+    val chiffres = nom.substring(6, nom.length - 4)
+    if (!Jadis.disponible) return chiffres.takeIf { it.matches(Regex("[1-9][0-9]*")) }?.toIntOrNull()
+    var code = 0
+    for (c in chiffres) {
+        code = UpdateBlood.appendDigit(code, c - '0')
+        if (code < 0) return null
+    }
+    return code
+}
 
 private data class Version(val code: Int, val url: String, val taille: Long)
 
@@ -65,7 +80,11 @@ fun misesAJour(jour: LocalDate): () -> Unit {
 
     fun verifier(manuel: Boolean) {
         if (manuel) message("Vérification sur GitHub…")
-        if (enCours) return
+        val dejaVerifie = prefs.getString("jour", null) == jour.toString()
+        val autorise = if (Jadis.disponible) {
+            UpdateBlood.shouldCheck(if (manuel) 1 else 0, if (dejaVerifie) 1 else 0, if (enCours) 1 else 0) == 1
+        } else !enCours && (manuel || !dejaVerifie)
+        if (!autorise) return
         enCours = true
         scope.launch {
             val version = withContext(Dispatchers.IO) { derniereVersion() }
@@ -75,14 +94,14 @@ fun misesAJour(jour: LocalDate): () -> Unit {
                 return@launch
             }
             prefs.edit().putString("jour", jour.toString()).apply()
-            if (version.code > BuildConfig.VERSION_CODE) disponible = version
+            val nouvelle = if (Jadis.disponible) UpdateBlood.isNewer(version.code, BuildConfig.VERSION_CODE) == 1
+                else version.code > BuildConfig.VERSION_CODE
+            if (nouvelle) disponible = version
             else if (manuel) message("Jadis est à jour.")
         }
     }
 
-    LaunchedEffect(jour) {
-        if (prefs.getString("jour", null) != jour.toString()) verifier(false)
-    }
+    LaunchedEffect(jour) { verifier(false) }
     disponible?.let { version ->
         AlertDialog(
             onDismissRequest = { disponible = null },

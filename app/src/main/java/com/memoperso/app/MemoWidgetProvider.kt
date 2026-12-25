@@ -38,11 +38,14 @@ open class MemoWidgetProvider : AppWidgetProvider() {
         val date = maintenant.toLocalDate()
         val histoires = ContentRepository.forDate(ContentRepository.load(context), date)
         // La rotation automatique privilégie les récits. Les flèches donnent accès à toute la journée.
-        val creneau = maintenant.hour * 2 + maintenant.minute / 30
+        val minutes = maintenant.hour * 60 + maintenant.minute
         val detaillees = histoires.indices.filter { histoires[it].details.isNotBlank() }
         val index = if (cible?.host == date.toString()) cible.lastPathSegment?.toIntOrNull() else null
-        val position = index?.takeIf { it in histoires.indices }
-            ?: if (detaillees.isEmpty()) 0 else detaillees[creneau % detaillees.size]
+        val position = if (Jadis.disponible) {
+            val choix = Jadis.widget(index ?: -1, histoires.size, minutes, detaillees.size)
+            if (choix < 0) detaillees[-1 - choix] else choix
+        } else index?.takeIf { it in histoires.indices }
+            ?: if (detaillees.isEmpty()) 0 else detaillees[minutes / 30 % detaillees.size]
         val a = histoires.getOrNull(position)
         val compteur = if (a == null) "" else "${position + 1} sur ${histoires.size}"
         val ouverture = ouvrirHistoire(context, date, a?.id)
@@ -65,7 +68,8 @@ open class MemoWidgetProvider : AppWidgetProvider() {
                     vues.setViewVisibility(bouton, View.GONE)
                     return
                 }
-                val prochaine = Math.floorMod(position + pas, histoires.size)
+                val prochaine = if (Jadis.disponible) Jadis.turn(position, pas, histoires.size)
+                    else Math.floorMod(position + pas, histoires.size)
                 val intent = Intent(context, javaClass).apply {
                     action = "com.memoperso.app.FEUILLETER"
                     data = Uri.parse("memoperso://$date/$prochaine")

@@ -44,7 +44,9 @@ class Prefs(context: Context) {
     /** Met à jour la flamme pour aujourd'hui et renvoie la série courante. */
     fun touchStreak(today: LocalDate): Int {
         val dernier = sp.getString("dernier_jour", null)?.let(LocalDate::parse)
-        val serie = when {
+        val serie = if (Jadis.disponible) {
+            Jadis.streak(dernier?.let { (today.toEpochDay() - it.toEpochDay()).toInt() } ?: -1, streak())
+        } else when {
             dernier == today -> streak()
             dernier == today.minusDays(1) -> streak() + 1
             else -> 1

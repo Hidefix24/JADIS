@@ -14,9 +14,18 @@ La première version publique (0.3) s’installe séparément de la version de t
 
 À l’ouverture, Jadis consulte GitHub une fois par jour après une vérification réussie. Tu peux aussi choisir **Calendrier → Vérifier les mises à jour**. Une nouvelle version se télécharge avec ton accord. Ouvre le fichier et choisis **Mettre à jour**. Les favoris et la progression restent sur le téléphone. La requête à GitHub ne contient aucune donnée de lecture.
 
+## Blood et Android
+
+Depuis la 0.4, le moteur [Blood](blood/src) calcule l’index des histoires du jour, les anniversaires, les séries de lecture, la durée des mois, la rotation des widgets, le jour du rappel, les choix du quiz et les règles de mise à jour. Kotlin et Jetpack Compose gèrent l’affichage, le stockage, le réseau et les services Android.
+
+La bibliothèque Blood est chargée sur les appareils ARM64 à partir d’Android 9. Sur les appareils incompatibles, les calculs utilisent la version Kotlin. Voir la [licence de Blood](blood/LICENSE-Blood.txt).
+
 ## Compiler
 
-Avec JDK 21, Gradle 9.6.1 et le SDK Android 37.1, indique le chemin du SDK dans `local.properties` ou via `ANDROID_HOME`, puis lance `gradle assembleDebug`. Une compilation locale possède sa propre signature et ne peut pas remplacer la version officielle.
+1. Utilise JDK 21, Gradle 9.6.1, le SDK Android 37.1 et le NDK 27.2.12479018. Renseigne `ANDROID_HOME` et `ANDROID_NDK_HOME`.
+2. Installe [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). Place son dossier `bin` dans le PATH ou indique le chemin de l’exécutable dans `BLOOD_BIN`.
+3. Dans `blood`, lance `blood test --engine vm`, `blood check` et `blood lint`.
+4. À la racine, lance `gradle assembleDebug`. Gradle compile aussi la bibliothèque Blood. Une compilation locale possède sa propre signature et ne peut pas remplacer la version officielle.
 
 Pour publier, augmente `versionCode` et `versionName` dans `app/build.gradle.kts`. Lance `gradle assembleRelease` et signe le fichier avec la clé privée de Jadis. Crée une version stable GitHub marquée comme dernière version, avec une étiquette de type `v0.3` et un seul fichier `Jadis-3.apk` où 3 correspond au `versionCode`. Garde l’identifiant `io.github.hidefix24.jadis`.
 

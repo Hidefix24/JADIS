@@ -38,10 +38,14 @@ object Rappel {
     fun planifier(context: Context) {
         val heure = heure(context)
         annuler(context)
-        if (heure == DESACTIVE) return
         val maintenant = ZonedDateTime.now()
-        var prochain = maintenant.withHour(heure).withMinute(0).withSecond(0).withNano(0)
-        if (!prochain.isAfter(maintenant)) prochain = prochain.plusDays(1)
+        val jours = if (Jadis.disponible) Jadis.reminder(heure, maintenant.hour) else when {
+            heure == DESACTIVE -> -1
+            heure <= maintenant.hour -> 1
+            else -> 0
+        }
+        if (jours < 0) return
+        val prochain = maintenant.plusDays(jours.toLong()).withHour(heure).withMinute(0).withSecond(0).withNano(0)
         val alarme = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarme.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,

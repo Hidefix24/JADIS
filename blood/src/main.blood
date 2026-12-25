@@ -1,0 +1,63 @@
+namespace jadis;
+
+@export("Java_com_memoperso_app_Jadis_age")
+fn age(env: u64, obj: u64, year: i32, now: i32, before: i32) -> i32 {
+    let _ = env
+    let _ = obj
+    // L’an 1 suit directement l’an 1 avant notre ère.
+    now - year - before - if year < 0 { 1 } else { 0 }
+}
+
+@export("Java_com_memoperso_app_Jadis_streak")
+fn streak(env: u64, obj: u64, days: i32, previous: i32) -> i32 {
+    let _ = env
+    let _ = obj
+    if days == 0 { previous }
+    else if days == 1 { previous + 1 }
+    else { 1 }
+}
+
+@export("Java_com_memoperso_app_Jadis_widget")
+fn widget(env: u64, obj: u64, requested: i32, count: i32, minutes: i32, details: i32) -> i32 {
+    let _ = env
+    let _ = obj
+    if requested >= 0 && requested < count { return requested }
+    if details <= 0 { return 0 }
+    // Une valeur négative désigne le rang parmi les récits détaillés.
+    -1 - (minutes / 30) % details
+}
+
+@export("Java_com_memoperso_app_Jadis_turn")
+fn turn(env: u64, obj: u64, current: i32, step: i32, count: i32) -> i32 {
+    let _ = env
+    let _ = obj
+    if count <= 1 { return 0 }
+    (current + step + count) % count
+}
+
+@export("Java_com_memoperso_app_Jadis_reminder")
+fn reminder(env: u64, obj: u64, hour: i32, now: i32) -> i32 {
+    let _ = env
+    let _ = obj
+    if hour < 0 || hour > 23 { return -1 }
+    if hour <= now { 1 } else { 0 }
+}
+
+test "historical dates and streaks" {
+    assert(age(0, 0, -44, 2026, 0) == 2069)
+    assert(age(0, 0, 2001, 2026, 1) == 24)
+    assert(streak(0, 0, 0, 4) == 4)
+    assert(streak(0, 0, 1, 4) == 5)
+    assert(streak(0, 0, 2, 4) == 1)
+}
+
+test "widget and alarms" {
+    assert(widget(0, 0, -1, 20, 90, 2) == -2)
+    assert(widget(0, 0, 15, 20, 90, 2) == 15)
+    assert(widget(0, 0, 0, 0, 0, 0) == 0)
+    assert(turn(0, 0, 0, -1, 20) == 19)
+    assert(turn(0, 0, 19, 1, 20) == 0)
+    assert(reminder(0, 0, -1, 12) == -1)
+    assert(reminder(0, 0, 8, 8) == 1)
+    assert(reminder(0, 0, 8, 7) == 0)
+}
