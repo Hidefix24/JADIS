@@ -1,0 +1,26 @@
+<resources>
+    <style name="FlecheWidget">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#E7B65A</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="FlechePrecedente" parent="FlecheWidget">
+        <item name="android:text">‹</item>
+        <item name="android:contentDescription">Événement précédent</item>
+    </style>
+    <style name="FlecheSuivante" parent="FlecheWidget">
+        <item name="android:text">›</item>
+        <item name="android:contentDescription">Événement suivant</item>
+    </style>
+    <style name="CompteurWidget">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#E7B65A</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:text">1 sur 20</item>
+    </style>
+</resources>

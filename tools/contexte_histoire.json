@@ -1,0 +1,99 @@
+[
+ [
+  "espace Schengen",
+  "Les pays de l’espace Schengen suppriment en principe les contrôles systématiques de personnes à leurs frontières communes. Ils partagent en contrepartie des règles pour les contrôles aux frontières extérieures."
+ ],
+ [
+  "guerre de Boshin",
+  "Au Japon, les partisans du shogun et ceux du pouvoir impérial s’affrontent pour décider qui gouvernera le pays. La défaite du shogunat permet au nouveau gouvernement de centraliser le pouvoir autour de l’empereur Meiji."
+ ],
+ [
+  "Mercosur",
+  "L’Argentine, le Brésil, le Paraguay et l’Uruguay cherchent à faciliter les échanges entre leurs économies. Le projet prévoit de réduire les barrières commerciales entre membres et de fixer des droits de douane communs pour les produits venus de l’extérieur."
+ ],
+ [
+  "(?-i:\\bOTAN\\b)",
+  "Le principe fondateur de l’Alliance atlantique est la défense collective. Selon l’article 5 du traité, une attaque armée contre un allié est considérée comme une attaque contre tous. Chaque membre décide de la forme de son assistance."
+ ],
+ [
+  "cessez-le-feu|armistice|\\btrêve\\b",
+  "Les adversaires peuvent suspendre les combats avant d’avoir réglé leur différend. L’accord précise alors quand la suspension prend effet, quel territoire elle couvre et comment les violations pourront être constatées."
+ ],
+ [
+  "guerre civile syrienne|(?:Syrie|syrien).*rebelles|rebelles.*syri",
+  "Le conflit syrien commence en 2011 par des manifestations contre le pouvoir de Bachar el-Assad. La répression et la formation de groupes armés font basculer le pays dans la guerre civile. Plusieurs puissances étrangères soutiennent ensuite des camps opposés."
+ ],
+ [
+  "guerre de Cent Ans",
+  "La mort de Charles IV sans fils en 1328 ouvre un conflit de succession. Édouard III d’Angleterre revendique la couronne de France par sa mère. Les possessions anglaises sur le continent sont un autre enjeu de cette longue série de guerres."
+ ],
+ [
+  "guerre de Sécession",
+  "En 1860 et 1861, des États du Sud quittent l’Union pour défendre un ordre économique et social fondé sur l’esclavage. Le gouvernement fédéral refuse cette sécession. La guerre se termine en 1865 par la défaite des États confédérés."
+ ],
+ [
+  "guerre des Boers",
+  "Les républiques boers du Transvaal et de l’État libre d’Orange veulent préserver leur indépendance face à l’expansion britannique en Afrique australe. Les richesses minières de la région renforcent les rivalités."
+ ],
+ [
+  "guerre froide",
+  "Après 1945, les États-Unis et l’Union soviétique cherchent chacun à étendre leur influence. Leur rivalité se joue à travers les alliances, la compétition scientifique et le soutien à des camps opposés dans des conflits régionaux."
+ ],
+ [
+  "coup d.[ÉE]tat|\\bputsch\\b",
+  "Lors d’un coup d’État, des acteurs proches des institutions cherchent à remplacer le pouvoir en dehors des règles de succession prévues. Le ralliement ou le refus des autres responsables de l’État peut faire basculer la situation."
+ ],
+ [
+  "état d.urgence",
+  "La déclaration d’un état d’urgence ouvre pour une période limitée des pouvoirs exceptionnels prévus par le droit du pays. Sa durée, son renouvellement et le contrôle de ces mesures sont des enjeux distincts de la crise elle-même."
+ ],
+ [
+  "\\babdi(?:que|cation)",
+  "En abdiquant, un souverain abandonne le trône de son vivant. Les règles de succession du royaume déterminent ensuite qui peut lui succéder. Dans une monarchie élective, ce choix peut passer par un nouveau vote."
+ ],
+ [
+  "destitution|destitué",
+  "La destitution interrompt un mandat avant son terme. Suivant la constitution du pays, l’assemblée qui engage la procédure peut être différente de l’instance qui rend la décision finale."
+ ],
+ [
+  "démission.*(?:gouvernement|ministre)|(?:gouvernement|ministre).*démission",
+  "Une démission du chef du gouvernement pose la question de sa succession. Dans un système parlementaire, une autre coalition peut parfois former un gouvernement avec les mêmes députés, sans nouvelles élections."
+ ],
+ [
+  "(?:élection|scrutin).*mi-mandat.*(?:États-Unis|Chambre des représentants)|États-Unis.*mi-mandat",
+  "Aux États-Unis, ces élections ont lieu à mi-chemin entre deux présidentielles. Les électeurs renouvellent toute la Chambre des représentants et environ un tiers du Sénat. Une bascule de majorité peut compliquer l’adoption des projets du président."
+ ],
+ [
+  "\\bG20\\b",
+  "Le G20 réunit les dirigeants de grandes économies pour coordonner leurs réponses aux questions économiques mondiales. Les engagements pris lors des sommets sont ensuite mis en œuvre par les membres selon leurs propres procédures."
+ ],
+ [
+  "zone euro",
+  "Le passage à l’euro s’est fait par étapes. Dans les premiers pays participants, les opérations comptables en euros ont commencé en 1999. Les pièces et les billets ont suivi en janvier 2002, avec une courte période de coexistence avec les anciennes monnaies."
+ ],
+ [
+  "(?:accord|traité).*ratifi|ratifi.*(?:accord|traité)",
+  "La signature fixe le texte négocié. Lorsqu’une ratification est requise, chaque État doit encore confirmer son consentement selon sa procédure nationale. L’entrée en vigueur dépend ensuite des conditions inscrites dans l’accord."
+ ],
+ [
+  "(?:accède|accèdent).*indépendance|indépendance.*(?:Empire|Royaume-Uni|France|Union soviétique)",
+  "L’indépendance transfère au nouvel État la responsabilité de ses relations internationales. Il lui faut notamment établir des représentations diplomatiques et définir les accords qui continueront de le lier à l’ancienne puissance."
+ ],
+ [
+  "(?:cent fleurs|Mao Zedong.*campagne des Cent)",
+  "Mao invite les intellectuels à critiquer le fonctionnement du régime chinois. Lorsque les critiques se multiplient, le pouvoir change de cap. La campagne antidroitière de 1957 frappe de nombreuses personnes qui avaient pris la parole."
+ ],
+ [
+  "(?:Shuttle|navette spatiale).*Challenger.*(?:désintègre|explos)",
+  "Le froid du matin du lancement avait réduit la souplesse des joints d’un propulseur. L’enquête a également montré que les inquiétudes formulées par les ingénieurs avaient été mal prises en compte lors de la décision de décoller."
+ ],
+ [
+  "US Airways 1549",
+  "Peu après le décollage de New York, l’appareil traverse un vol d’oiseaux et perd la poussée de ses deux moteurs. Trop bas pour rejoindre une piste en sécurité, l’équipage choisit le fleuve. Les bateaux présents sur l’Hudson participent au sauvetage des 155 occupants."
+ ],
+ [
+  "Baia Mare",
+  "L’eau chargée de cyanure s’écoule dans le réseau fluvial qui relie la mine à la Tisza puis au Danube. La pollution franchit ainsi plusieurs frontières et provoque une mortalité massive de poissons loin du site minier."
+ ]
+]
+
