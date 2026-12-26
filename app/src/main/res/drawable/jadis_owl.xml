@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1881" android:viewportHeight="1881">
+    <!-- Le masque circulaire Android couvre les 72 dp centraux. -->
+    <group android:translateX="313.5" android:translateY="313.5">
+        <path android:fillColor="#FFEFCE" android:fillType="evenOdd"
+            android:pathData="M302,194 H1007 V253 C966,253 946,281 946,322 V711
+                C946,932 800,1084 598,1084 C389,1084 210,927 210,740
+                C210,648 274,587 352,587 C453,587 487,668 510,776
+                C531,872 580,922 650,922 C747,922 826,803 826,641 V362
+                C826,239 634,211 562,332 C515,245 397,226 302,289 Z
+                M312,647 C253,802 414,974 603,975 C452,919 331,771 312,647 Z
+                M520,520 H604 L562,599 Z" />
+        <path android:fillColor="#E9AB3E" android:fillType="evenOdd"
+            android:pathData="M333,408 a105,105 0,1 0,210 0 a105,105 0,1 0,-210 0 Z
+                M393,408 a45,45 0,1 0,90 0 a45,45 0,1 0,-90 0 Z
+                M581,408 a105,105 0,1 0,210 0 a105,105 0,1 0,-210 0 Z
+                M641,408 a45,45 0,1 0,90 0 a45,45 0,1 0,-90 0 Z" />
+    </group>
+</vector>
