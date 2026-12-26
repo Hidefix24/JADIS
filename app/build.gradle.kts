@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.hidefix24.jadis"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 6
+        versionName = "0.6"
     }
 
     buildTypes {
@@ -37,20 +37,7 @@ android {
         buildConfig = true
         compose = true
     }
-
-    sourceSets["main"].jniLibs.srcDir("build/generated/blood")
 }
-
-val compileBlood by tasks.registering(Exec::class) {
-    workingDir(rootProject.file("blood"))
-    inputs.files(fileTree(workingDir) { include("package.blood", "src/**/*.blood") })
-    val lib = layout.buildDirectory.file("generated/blood/arm64-v8a/libjadis.so").get().asFile
-    outputs.file(lib)
-    doFirst { lib.parentFile.mkdirs() }
-    commandLine(System.getenv("BLOOD_BIN") ?: "blood", "build", "--emit", "cdylib", "--target", "android-arm64", "-o", lib)
-}
-
-tasks.named("preBuild") { dependsOn(compileBlood) }
 
 kotlin {
     compilerOptions {

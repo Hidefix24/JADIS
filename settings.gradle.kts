@@ -16,4 +16,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "MemoPerso"
 include(":app")
-include(":full")

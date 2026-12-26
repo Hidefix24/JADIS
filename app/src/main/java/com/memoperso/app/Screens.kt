@@ -113,12 +113,6 @@ private val Rouge = Color(0xFFE08A80)
 private val FondVert = Color(0xFF2E5B3A)
 private val FondRouge = Color(0xFF5B2E2E)
 
-private object NavigationBlood {
-    external fun openDay(year: Int, day: Int, currentYear: Int, today: Int): Int
-    external fun firstPage(index: Int, count: Int): Int
-    external fun monthLength(year: Int, month: Int): Int
-}
-
 private sealed interface Ecran {
     data object Aujourdhui : Ecran
     data object Favoris : Ecran
@@ -145,11 +139,9 @@ fun MemoApp(today: LocalDate, ouverture: Ouverture?) {
         }
     }
     var ecran by remember(ouverture) {
-        val date = cible?.date ?: today
-        val autreJour = if (Jadis.disponible) {
-            NavigationBlood.openDay(date.year, date.dayOfYear, today.year, today.dayOfYear) != 0
-        } else date != today
-        mutableStateOf<Ecran>(if (autreJour) Ecran.Jour(date) else Ecran.Aujourdhui)
+        mutableStateOf<Ecran>(
+            if (cible != null && cible.date != today) Ecran.Jour(cible.date) else Ecran.Aujourdhui
+        )
     }
     val principal = ecran is Ecran.Aujourdhui || ecran is Ecran.Favoris || ecran is Ecran.Calendrier
 
@@ -326,10 +318,7 @@ private fun StoriesPager(
     today: LocalDate,
     histoire: String?,
 ) {
-    val premiere = remember(items, histoire) {
-        val index = items.indexOfFirst { it.id == histoire }
-        if (Jadis.disponible) NavigationBlood.firstPage(index, items.size) else index.coerceAtLeast(0)
-    }
+    val premiere = items.indexOfFirst { it.id == histoire }.coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = premiere, pageCount = { items.size })
     LaunchedEffect(pager.currentPage) {
         items.getOrNull(pager.currentPage)?.let { prefs.markSeen(it.id, today) }
@@ -566,12 +555,7 @@ private fun CalendarScreen(
     val parJour = remember(all) { all.groupBy { it.dateKey } }
     var decalage by remember { mutableIntStateOf(0) }
     val moisAffiche = today.withDayOfMonth(1).plusMonths(decalage.toLong())
-    val jours = remember(moisAffiche) {
-        val duree = if (Jadis.disponible) {
-            NavigationBlood.monthLength(moisAffiche.year, moisAffiche.monthValue)
-        } else moisAffiche.lengthOfMonth()
-        (1..duree).map { moisAffiche.withDayOfMonth(it) }
-    }
+    val jours = (1..moisAffiche.lengthOfMonth()).map { moisAffiche.withDayOfMonth(it) }
     val quizPret = remember(vus, today) { quizDeLaSemaine(all, vus, today).isNotEmpty() }
 
     Column(modifier.fillMaxSize()) {

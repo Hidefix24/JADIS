@@ -47,12 +47,11 @@ object ContentRepository {
 
     fun forDate(all: List<Anecdote>, date: LocalDate): List<Anecdote> {
         val key = date.cleJour()
-        if (Jadis.disponible) {
-            val debut = Jadis.firstStory(date.monthValue, date.dayOfMonth, all.size)
-            if (debut >= 0 && debut <= all.size - 20) {
-                val jour = all.subList(debut, debut + 20)
-                if (jour.all { it.dateKey == key }) return jour
-            }
+        // Le catalogue garde une place pour le 29 février chaque année.
+        if (all.size == 366 * 20) {
+            val debut = (date.withYear(2000).dayOfYear - 1) * 20
+            val jour = all.subList(debut, debut + 20)
+            if (jour.all { it.dateKey == key }) return jour
         }
         return all.filter { it.dateKey == key }
     }

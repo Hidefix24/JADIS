@@ -26,4 +26,15 @@ fun main() {
     val fiches = listOf(longue, courte, seule)
     check(ContentRepository.forDate(fiches, jour) == listOf(longue, courte))
     check(ContentRepository.forDate(fiches, jour.plusDays(1)) == listOf(seule))
+    val catalogue = List(7320) { i ->
+        longue.copy(id = i.toString(), dateKey = LocalDate.ofYearDay(2000, i / 20 + 1).cleJour())
+    }
+    for (date in listOf(LocalDate.of(2024, 2, 29), LocalDate.of(2025, 3, 1), jour)) {
+        check(ContentRepository.forDate(catalogue, date) == catalogue.filter { it.dateKey == date.cleJour() })
+    }
+    val quiz = quizDeLaSemaine(
+        List(4) { longue.copy(id = it.toString(), year = 1900 + it) },
+        mapOf("0" to jour.minusDays(6), "1" to jour.minusDays(7), "2" to jour.plusDays(1)), jour
+    ).single()
+    check(quiz.choix.distinct().size == 4 && quiz.choix[quiz.bonne] == 1900)
 }
